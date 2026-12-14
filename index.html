@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prüfungsvorbereitung Englisch · HöHa</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="card accent" style="--acc:var(--bks)">
+    <h1>Abschlussprüfung Englisch</h1>
+    <p class="muted">Deine Lernlandschaft zur Vorbereitung. Fünf Prüfungsfelder, jedes zählt 20 % – wähle ein Feld und arbeite dich Schritt für Schritt hindurch.</p>
+    <div class="seg" aria-hidden="true">
+      <span style="background:var(--c-hoeren)"></span><span style="background:var(--c-lesen)"></span><span style="background:var(--c-stellung)"></span><span style="background:var(--c-briefe)"></span><span style="background:var(--c-mediation)"></span>
+    </div>
+    <div class="small muted">5 × 20 %</div>
+  </div>
+  <div class="grid g3" id="tiles"></div>
+  <div class="card" style="margin-top:16px">
+    <h3>So funktioniert’s</h3>
+    <p class="small muted">Du sammelst XP für richtige Antworten und Medaillen für abgeschlossene Aufgaben. Dein Fortschritt wird in diesem Browser gespeichert. Auf einem anderen Gerät beginnst du wieder von vorn.</p>
+  </div>
+</div>
+<script src="assets/common.js"></script>
+<script>
+LL.header({title:'Prüfungsvorbereitung Englisch'});
+var h=LL.h;
+var fields=[
+ {t:'Hörverstehen',i:'🎧',c:'--c-hoeren',href:'hoerverstehen.html',d:'3 Audios · Strategie · Prüfungsformat · KI-Training'},
+ {t:'Leseverstehen',i:'📖',c:'--c-lesen',d:'in Vorbereitung'},
+ {t:'Stellungnahme',i:'💬',c:'--c-stellung',d:'in Vorbereitung'},
+ {t:'Geschäftskorrespondenz',i:'✉️',c:'--c-briefe',d:'in Vorbereitung'},
+ {t:'Mediation',i:'🔁',c:'--c-mediation',d:'in Vorbereitung'}
+];
+var box=document.getElementById('tiles');
+fields.forEach(function(f){
+  var done=f.href&&LL.get('h.certSeen');
+  var el=h(f.href?'a':'div',{class:'tile'+(f.href?'':' soon'),style:'--tc:var('+f.c+')',href:f.href||false},
+    h('span',{class:'pct'},'20 %'),h('div',{class:'big'},f.i),h('h3',{},f.t),h('p',{class:'small muted'},f.d),
+    f.href?h('span',{class:'pill'+(done?' ok':'')},done?'✔ Zertifikat erreicht':'Los geht’s →'):h('span',{class:'pill'},'🔒 bald'));
+  box.append(el);
+});
+</script>
+</body>
+</html>
