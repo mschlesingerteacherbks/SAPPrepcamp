@@ -27,15 +27,15 @@
 LL.header({title:'Prüfungsvorbereitung Englisch'});
 var h=LL.h;
 var fields=[
- {t:'Hörverstehen',i:'🎧',c:'--c-hoeren',href:'hoerverstehen.html',d:'3 Audios · Strategie · Prüfungsformat · KI-Training'},
- {t:'Leseverstehen',i:'📖',c:'--c-lesen',d:'in Vorbereitung'},
+ {t:'Hörverstehen',i:'🎧',c:'--c-hoeren',href:'hoerverstehen.html',k:'h',d:'3 Audios · Strategie · Prüfungsformat · KI-Training'},
+ {t:'Leseverstehen',i:'📖',c:'--c-lesen',href:'leseverstehen.html',k:'l',d:'4 Texte · Antwort-Werkstatt · Prüfungssimulation · KI-Training'},
  {t:'Stellungnahme',i:'💬',c:'--c-stellung',d:'in Vorbereitung'},
  {t:'Geschäftskorrespondenz',i:'✉️',c:'--c-briefe',d:'in Vorbereitung'},
  {t:'Mediation',i:'🔁',c:'--c-mediation',d:'in Vorbereitung'}
 ];
 var box=document.getElementById('tiles');
 fields.forEach(function(f){
-  var done=f.href&&LL.get('h.certSeen');
+  var done=f.href&&LL.get(f.k+'.certSeen');
   var el=h(f.href?'a':'div',{class:'tile'+(f.href?'':' soon'),style:'--tc:var('+f.c+')',href:f.href||false},
     h('span',{class:'pct'},'20 %'),h('div',{class:'big'},f.i),h('h3',{},f.t),h('p',{class:'small muted'},f.d),
     f.href?h('span',{class:'pill'+(done?' ok':'')},done?'✔ Zertifikat erreicht':'Los geht’s →'):h('span',{class:'pill'},'🔒 bald'));

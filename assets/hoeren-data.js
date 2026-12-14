@@ -1,6 +1,8 @@
 /* Inhalte Hörverstehen. Alle Aufgaben sind eigens formuliert; Reihenfolge der Fragen = Reihenfolge im Hörtext. */
 window.HOEREN = {
 
+  credit: 'Audio und Transcript: British Council – LearnEnglish (learnenglish.britishcouncil.org)',
+
   tips: [
     { ico: '👀', t: 'Vor dem Hören', d: 'Lies zuerst die Aufgabenstellung, dann jede Frage in Ruhe. Verstehe, was gefragt ist (Zahl? Grund? Person?). Die Fragen sind in der Reihenfolge des Hörtextes angeordnet – sie sind dein roter Faden.' },
     { ico: '🔑', t: 'Schlüsselwörter', d: 'Markiere in den Fragen die Wörter, die du im Text erwartest. Oft hörst du genau diese Wörter (oder ihre Verwandten) kurz vor der Antwort.' },

@@ -1,6 +1,23 @@
 /* Gemeinsame Hilfen: Speicher, Header (BKS-Logo + SLG), Namen, XP */
 (function () {
-  var KEY = 'bks-lernlandschaft-v1';
+  var BASE_KEY = 'bks-lernlandschaft-v1';
+  /* Lehrkraft-Code: nur ein Gelegenheitsschutz. Der Code steht nicht im Klartext hier, ist aber im öffentlichen Quelltext nicht wirklich geheim. */
+  var LK_HASH = '28j90dkamm';
+  function hash(s) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0, ch; i < s.length; i++) { ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  var LK = false;
+  try {
+    var qp = new URLSearchParams(location.search).get('lk');
+    if (qp && hash(qp) === LK_HASH) sessionStorage.setItem('bks-lk', '1');
+    LK = sessionStorage.getItem('bks-lk') === '1';
+  } catch (e) { LK = false; }
+  /* Die Lehrkraft-Ansicht nutzt einen eigenen Speicher, damit Schüler-Fortschritt nicht vermischt wird */
+  var KEY = LK ? BASE_KEY + '-lk' : BASE_KEY;
   var mem = null;
   function load() {
     try { var s = localStorage.getItem(KEY); return s ? JSON.parse(s) : {}; } catch (e) { return mem || {}; }
@@ -29,6 +46,15 @@
 
   var LL = {
     h: h,
+    lk: LK,
+    lkLogin: function () {
+      var c = window.prompt('Code für die Lehrkraft-Ansicht:');
+      if (c == null) return;
+      if (hash(c.trim()) === LK_HASH) { try { sessionStorage.setItem('bks-lk', '1'); } catch (e) {} location.href = location.pathname; }
+      else LL.toast('Code nicht korrekt');
+    },
+    lkLogout: function () { try { sessionStorage.removeItem('bks-lk'); } catch (e) {} location.href = location.pathname; },
+    resetStudent: function () { try { localStorage.removeItem(BASE_KEY); } catch (e) {} },
     get: function (path, def) {
       var o = S, p = path.split('.');
       for (var i = 0; i < p.length; i++) { if (o == null || typeof o !== 'object') return def; o = o[p[i]]; }
@@ -61,14 +87,17 @@
     header: function (opts) {
       opts = opts || {};
       var img = h('img', { src: 'bks-logo.png', alt: 'BKS' });
-      var brand = h('a', { class: 'brand', href: 'index.html', title: 'Zur Übersicht' }, img, h('span', { class: 'slg', title: 'SLG' }, 'SLG'));
+      var slg = h('span', { class: 'slg', title: LK ? 'SLG' : '' }, 'SLG');
+      if (!LK) slg.addEventListener('click', function (e) { if (e.detail >= 3) { e.preventDefault(); LL.lkLogin(); } });
+      var brand = h('div', { class: 'brand' }, h('a', { href: 'index.html', title: 'Zur Übersicht', style: 'display:flex;align-items:center' }, img), slg);
       img.onerror = function () {
         var fb = h('span', { class: 'fallback' }, 'BKS');
         img.replaceWith(fb);
       };
       var xp = h('span', { class: 'chip xp', id: 'xpchip' }, String(LL.xp()));
       var nm = h('span', { class: 'chip', id: 'namechip' }, LL.name() || 'Gast');
-      var bar = h('div', { class: 'topbar' }, brand, h('span', { class: 'title' }, opts.title || ''), h('span', { class: 'spacer' }), nm, xp);
+      var lkChip = LK ? h('button', { class: 'chip lk', type: 'button', onclick: LL.lkLogout, title: 'Lehrkraft-Ansicht beenden' }, '🔑 Lehrkraft-Ansicht · beenden') : null;
+      var bar = h('div', { class: 'topbar' }, brand, h('span', { class: 'title' }, opts.title || ''), h('span', { class: 'spacer' }), lkChip, nm, xp);
       document.body.prepend(bar);
       document.addEventListener('ll-change', function () {
         xp.textContent = String(LL.xp());
