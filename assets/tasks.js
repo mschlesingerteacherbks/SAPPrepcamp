@@ -33,7 +33,7 @@
       if (sel === it.answer) {
         fin = true; opts[sel].classList.remove('sel'); opts[sel].classList.add('ok');
         opts.forEach(function (b) { b.disabled = true; });
-        fb.className = 'fb ok'; fb.textContent = '✔ ' + it.explain; chk.remove();
+        fb.className = 'fb ok'; fb.textContent = '✓ ' + it.explain; chk.remove();
         ctx.xp(tries === 0 ? 10 : 5); ctx.done({});
       } else {
         tries++; opts[sel].classList.remove('sel'); opts[sel].classList.add('bad'); opts[sel].disabled = true;
@@ -65,7 +65,7 @@
     var row = h('div', { class: 'row' }, chk);
     function finish(assisted) {
       fin = true; chk.remove(); if (reveal) reveal.remove();
-      fb.className = 'fb ok'; fb.textContent = assisted ? 'Die Lösung wurde angezeigt. Such die Stelle noch einmal, damit du sie wiedererkennst.' : '✔ Richtig!';
+      fb.className = 'fb ok'; fb.textContent = assisted ? 'Die Lösung wurde angezeigt. Such die Stelle noch einmal, damit du sie wiedererkennst.' : '✓ Richtig!';
       ctx.xp(assisted ? 0 : (tries === 0 ? 10 : 5)); ctx.done({});
     }
     chk.onclick = function () {
@@ -107,7 +107,7 @@
         var ok = s.value !== '' && +s.value === it.rows[k][2];
         s.classList.toggle('ok', ok); s.classList.toggle('bad', !ok && s.value !== ''); if (!ok) all = false; else s.disabled = true;
       });
-      if (all) { fin = true; chk.remove(); fb.className = 'fb ok'; fb.textContent = '✔ Richtig!'; ctx.xp(tries === 0 ? 10 : 5); ctx.done({}); }
+      if (all) { fin = true; chk.remove(); fb.className = 'fb ok'; fb.textContent = '✓ Richtig!'; ctx.xp(tries === 0 ? 10 : 5); ctx.done({}); }
       else { tries++; fb.className = 'fb bad'; fb.textContent = 'Noch nicht ganz.' + (tries >= 2 ? ' Tipp: ' + it.hint : ''); }
     };
     return h('div', {}, qhead(i, it.q), rows, h('div', { class: 'row' }, chk), fb);
@@ -133,7 +133,7 @@
     chk.onclick = function () {
       if (fin) return;
       var ok = arr.every(function (idx, pos) { return idx === pos; });
-      if (ok) { fin = true; draw(true); chk.remove(); fb.className = 'fb ok'; fb.textContent = '✔ Richtig!'; ctx.xp(tries === 0 ? 10 : 5); ctx.done({}); }
+      if (ok) { fin = true; draw(true); chk.remove(); fb.className = 'fb ok'; fb.textContent = '✓ Richtig!'; ctx.xp(tries === 0 ? 10 : 5); ctx.done({}); }
       else { tries++; fb.className = 'fb bad'; fb.textContent = 'Noch nicht die richtige Reihenfolge.' + (tries >= 2 ? ' Tipp: ' + it.hint : ''); if (tries >= 2) draw(true); }
     };
     return h('div', {}, qhead(i, it.q), ul, h('div', { class: 'row' }, chk), fb);
@@ -153,7 +153,7 @@
     function finish(assisted) {
       fin = true; chk.remove(); if (reveal) reveal.remove(); line.disabled = true;
       (it.answer ? bT : bF).classList.add('ok'); line.classList.add('ok');
-      fb.className = 'fb ok'; fb.textContent = (assisted ? 'Lösung: ' : '✔ ') + (it.answer ? 'True' : 'False') + ' – Zeile ' + it.lines.join(' / ') + '. ' + (it.explain || '');
+      fb.className = 'fb ok'; fb.textContent = (assisted ? 'Lösung: ' : '✓ ') + (it.answer ? 'True' : 'False') + ' – Zeile ' + it.lines.join(' / ') + '. ' + (it.explain || '');
       ctx.xp(assisted ? 0 : (tries === 0 ? 10 : 5)); ctx.done({});
     }
     chk.onclick = function () {
@@ -186,7 +186,7 @@
     cmp.onclick = function () {
       if (it.source && !warned && copied(ta.value, it.source) > 0.45) {
         warned = true; warn.className = 'fb bad';
-        warn.textContent = '✋ Das sieht stark nach abgeschrieben aus. Abgeschriebene Sätze bringen in der Prüfung keine Punkte. Formuliere die Antwort in deinen eigenen Worten um.';
+        warn.textContent = 'Das sieht stark nach abgeschrieben aus. Abgeschriebene Sätze bringen in der Prüfung keine Punkte. Formuliere die Antwort in deinen eigenen Worten um.';
         return;
       }
       warn.className = 'fb'; ta.disabled = true; cmp.remove();
@@ -201,7 +201,7 @@
         var s = sum();
         boxes.forEach(function (x) { x[0].disabled = true; }); ok.remove();
         ctx.xp(sap ? s * 5 : Math.round(10 * s / maxP));
-        out.append(h('div', { class: 'fb ok' }, s === maxP ? '✔ Stark – alle Punkte erfasst.' : 'Gut gemacht. Fehlende Punkte kannst du beim nächsten Mal gezielt suchen.'));
+        out.append(h('div', { class: 'fb ok' }, s === maxP ? '✓ Stark – alle Punkte erfasst.' : 'Gut gemacht. Fehlende Punkte kannst du beim nächsten Mal gezielt suchen.'));
         ctx.done({ score: s, max: maxP });
       };
       out.append(
@@ -213,18 +213,124 @@
     return h('div', {}, qhead(i, it.q), ta, wc, warn, h('div', { class: 'row' }, cmp), out);
   }
 
-  var TYPES = { mc: mc, gap: gap, select: select, order: order, tf: tf,
+  /* Auswahl mit eigener Rückmeldung je Option: options = [[text, feedback], …] */
+  function pick(it, i, ctx) {
+    var fb = h('div', { class: 'fb' }), fin = false, tries = 0;
+    var opts = it.options.map(function (o, j) {
+      var b = h('button', { class: 'opt', type: 'button' }, o[0]);
+      b.onclick = function () {
+        if (fin || b.disabled) return;
+        if (j === it.answer) { fin = true; b.classList.add('ok'); opts.forEach(function (x) { x.disabled = true; }); fb.className = 'fb ok'; fb.textContent = '✓ ' + o[1]; ctx.xp(tries ? 5 : 10); ctx.done({}); }
+        else { tries++; b.classList.add('bad'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = '✗ ' + o[1]; }
+      };
+      return b;
+    });
+    return h('div', {}, it.context ? h('div', { class: 'script small' }, it.context) : null, qhead(i, it.q), opts, fb);
+  }
+
+  /* Zuordnen in Kategorien: items = [[text, catIndex]], cats = ['Pro', 'Contra', …] */
+  function sort(it, i, ctx) {
+    var fb = h('div', { class: 'fb' }), fin = false, tries = 0, sel = {};
+    var rows = LL.shuffle(it.items.map(function (x, k) { return k; })).map(function (k) {
+      var row = h('div', { class: 'sortrow' }, h('span', { class: 'st' }, it.items[k][0]));
+      var bs = it.cats.map(function (c, ci) {
+        var b = h('button', { class: 'chipbtn small', type: 'button' }, c);
+        b.onclick = function () { if (fin || row.classList.contains('ok')) return; sel[k] = ci; bs.forEach(function (x, xi) { x.classList.toggle('sel', xi === ci); }); row.classList.remove('bad'); };
+        return b;
+      });
+      row.append(h('span', { class: 'sb' }, bs)); row._k = k; return row;
+    });
+    var chk = h('button', { class: 'btn small', type: 'button' }, 'Prüfen');
+    chk.onclick = function () {
+      if (fin) return; var wrong = 0, open = 0;
+      rows.forEach(function (r) {
+        if (r.classList.contains('ok')) return;
+        if (sel[r._k] == null) { open++; return; }
+        if (sel[r._k] === it.items[r._k][1]) r.classList.add('ok'); else { r.classList.add('bad'); wrong++; }
+      });
+      if (!wrong && !open) { fin = true; chk.remove(); fb.className = 'fb ok'; fb.textContent = '✓ Alles richtig zugeordnet.' + (it.explain ? ' ' + it.explain : ''); ctx.xp(tries ? 5 : 10); ctx.done({}); }
+      else { tries++; fb.className = 'fb bad'; fb.textContent = (wrong ? wrong + ' Zuordnung(en) stimmen noch nicht. ' : '') + (open ? open + ' Aussage(n) noch ohne Zuordnung.' : '') + (tries >= 2 && it.hint ? ' Tipp: ' + it.hint : ''); }
+    };
+    return h('div', {}, qhead(i, it.q), h('div', { class: 'sortbox' }, rows), h('div', { class: 'row' }, chk), fb);
+  }
+
+  /* Mehrfachauswahl: alle zutreffenden antippen. options = [[text, true/false]] */
+  function multi(it, i, ctx) {
+    var fb = h('div', { class: 'fb' }), fin = false, tries = 0;
+    var bs = it.options.map(function (o) {
+      var b = h('button', { class: 'chipbtn', type: 'button' }, o[0]);
+      b.onclick = function () { if (fin) return; b.classList.toggle('sel'); b.classList.remove('bad'); };
+      b._ok = o[1]; return b;
+    });
+    var chk = h('button', { class: 'btn small', type: 'button' }, 'Prüfen');
+    chk.onclick = function () {
+      if (fin) return; var wrong = 0, miss = 0;
+      bs.forEach(function (b) { var on = b.classList.contains('sel'); if (on && !b._ok) { wrong++; b.classList.add('bad'); b.classList.remove('sel'); } if (!on && b._ok) miss++; });
+      if (!wrong && !miss) { fin = true; bs.forEach(function (b) { if (b._ok) b.classList.add('ok'); b.disabled = true; }); chk.remove(); fb.className = 'fb ok'; fb.textContent = '✓ ' + (it.explain || 'Genau.'); ctx.xp(tries ? 5 : 10); ctx.done({}); }
+      else { tries++; fb.className = 'fb bad'; fb.textContent = (wrong ? wrong + ' Auswahl(en) treffen nicht zu. ' : '') + (miss ? 'Es fehlt noch ' + miss + '.' : '') + (tries >= 2 && it.hint ? ' Tipp: ' + it.hint : ''); }
+    };
+    return h('div', {}, it.context ? h('div', { class: 'script small' }, it.context) : null, qhead(i, it.q), h('div', { class: 'chips' }, bs), h('div', { class: 'row' }, chk), fb);
+  }
+
+  /* Lückentext mit Auswahlfeldern: q mit {{n}}, options = gemeinsame Liste, answers = [[erlaubte Optionen], …] */
+  function dgap(it, i, ctx) {
+    var fb = h('div', { class: 'fb' }), fin = false, tries = 0, sels = [];
+    var parts = it.q.split(/\{\{(\d+)\}\}/), line = h('div', { class: 'gaptext' }, h('span', { class: 'qnum' }, String(i + 1)));
+    parts.forEach(function (p, k) {
+      if (k % 2 === 0) { line.append(p); return; }
+      var s = h('select', {}, h('option', { value: '' }, '…'), it.options.map(function (o) { return h('option', { value: o }, o); }));
+      sels[+p] = s; line.append(s);
+    });
+    var chk = h('button', { class: 'btn small', type: 'button' }, 'Prüfen');
+    chk.onclick = function () {
+      if (fin) return; var all = true;
+      sels.forEach(function (s, k) { if (s.disabled) return; var ok = it.answers[k].indexOf(s.value) >= 0; s.classList.toggle('ok', ok); s.classList.toggle('bad', !ok && s.value !== ''); if (ok) s.disabled = true; else all = false; });
+      if (all) { fin = true; chk.remove(); fb.className = 'fb ok'; fb.textContent = '✓ Richtig!' + (it.explain ? ' ' + it.explain : ''); ctx.xp(tries ? 5 : 10); ctx.done({}); }
+      else { tries++; fb.className = 'fb bad'; fb.textContent = 'Grüne Felder stimmen. Achte bei den anderen auf die Satzstellung: Folgt ein Satz, ein Nomen oder ein Komma?' + (tries >= 2 && it.hint ? ' Tipp: ' + it.hint : ''); }
+    };
+    return h('div', {}, it.title ? h('div', { class: 'q' }, it.title) : null, line, h('div', { class: 'row' }, chk), fb);
+  }
+
+  /* Argumentationsleiter: Behauptung, dann Stufe für Stufe die passende Fortsetzung wählen */
+  function ladder(it, i, ctx) {
+    var box = h('div', { class: 'ladder' }), built = h('div', { class: 'built' }, h('strong', {}, it.claim)), tries = 0;
+    box.append(qhead(i, it.q), built);
+    function stage(k) {
+      if (k >= it.steps.length) { box.append(h('div', { class: 'fb ok' }, '✓ Fertig: So wird aus einer Behauptung ein vollständiges Argument.')); ctx.xp(tries ? 6 : 12); ctx.done({}); return; }
+      var st = it.steps[k], fb = h('div', { class: 'fb' });
+      var wrap = h('div', { class: 'rung' }, h('div', { class: 'small muted' }, st.prompt));
+      var opts = LL.shuffle(st.options.map(function (o, j) { return j; })).map(function (j) {
+        var b = h('button', { class: 'opt', type: 'button' }, st.options[j]);
+        b.onclick = function () {
+          if (b.disabled) return;
+          if (j === 0) { wrap.remove(); built.append(' ', h('span', { class: 'add' }, st.options[0])); stage(k + 1); }
+          else { tries++; b.classList.add('bad'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = st.why || 'Passt nicht: Das stützt die Behauptung nicht.'; }
+        };
+        return b;
+      });
+      opts.forEach(function (o) { wrap.append(o); }); wrap.append(fb); box.append(wrap);
+    }
+    stage(0);
+    return box;
+  }
+
+  var TYPES = { mc: mc, gap: gap, select: select, order: order, tf: tf, pick: pick, sort: sort, multi: multi, dgap: dgap, ladder: ladder,
     open: function (it, i, c) { return openLike(it, i, c, 'open'); },
     sap: function (it, i, c) { return openLike(it, i, c, 'sap'); } };
 
   function solEl(it) {
     var d = h('div', { class: 'answer' });
     function line(t) { d.append(h('div', {}, t)); }
-    if (it.type === 'mc') line('✔ ' + it.options[it.answer] + ' – ' + it.explain);
+    if (it.type === 'mc') line('✓ ' + it.options[it.answer] + ' – ' + it.explain);
     if (it.type === 'gap') line(it.q.replace(/\{\{(\d+)\}\}/g, function (m, k) { return '[' + it.fields[+k].join(' / ') + ']'; }));
     if (it.type === 'select') it.rows.forEach(function (r) { line(r[0] + ' ' + r[1][r[2]]); });
     if (it.type === 'order') line(it.items.map(function (t, k) { return (k + 1) + '. ' + t; }).join('  →  '));
     if (it.type === 'tf') line((it.answer ? 'True' : 'False') + ' · Zeile ' + (it.lines || []).join(' / ') + (it.explain ? ' – ' + it.explain : ''));
+    if (it.type === 'pick') line('✓ ' + it.options[it.answer][0] + ' – ' + it.options[it.answer][1]);
+    if (it.type === 'sort') it.cats.forEach(function (c, ci) { line(c + ': ' + it.items.filter(function (x) { return x[1] === ci; }).map(function (x) { return x[0]; }).join(' · ')); });
+    if (it.type === 'multi') line('Zutreffend: ' + it.options.filter(function (o) { return o[1]; }).map(function (o) { return o[0]; }).join(' · '));
+    if (it.type === 'dgap') line(it.q.replace(/\{\{(\d+)\}\}/g, function (m, k) { return '[' + it.answers[+k].join(' / ') + ']'; }));
+    if (it.type === 'ladder') line(it.claim + ' ' + it.steps.map(function (s) { return s.options[0]; }).join(' '));
     if (it.type === 'open') { line('Muster: ' + it.sample); it.points.forEach(function (p) { line('• ' + p); }); }
     if (it.type === 'sap') { line('Muster: ' + it.model); it.points.forEach(function (p) { line('• ' + p[0] + ' (' + p[1] + ' P.)'); }); }
     return d;
@@ -237,9 +343,9 @@
     wrap.append(lab, h('div', { class: 'progress' }, fillEl));
     var cards = [], n = 0, sc = 0, mx = 0, hasScore = false;
     items.forEach(function (it, i) {
-      var card = h('div', { class: 'task' + (i && !LL.lk ? ' locked' : '') });
+      var card = h('div', { class: 'task' });
       if (LL.lk) {
-        var sol = null, sb = h('button', { class: 'btn ghost small sol-btn', type: 'button' }, '🔑 Lösung');
+        var sol = null, sb = h('button', { class: 'btn ghost small sol-btn', type: 'button' }, LL.icon('key', 14), ' Lösung');
         sb.onclick = function () { if (sol) { sol.remove(); sol = null; } else { sol = h('div', { class: 'sol' }, solEl(it)); card.append(sol); } };
         card.append(sb);
       }
@@ -250,7 +356,6 @@
           if (r && r.max) { hasScore = true; sc += r.score; mx += r.max; }
           fillEl.style.width = (n / items.length * 100) + '%';
           lab.textContent = n + ' von ' + items.length + ' Aufgaben';
-          if (cards[i + 1]) cards[i + 1].classList.remove('locked');
           if (n === items.length) opts.onAllDone({ score: sc, max: mx, hasScore: hasScore });
         }
       };

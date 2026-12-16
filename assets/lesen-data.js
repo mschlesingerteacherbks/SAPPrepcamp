@@ -5,12 +5,12 @@ window.LESEN = {
   taskDe: 'Lesen Sie den englischsprachigen Artikel und beantworten Sie die nachfolgenden Fragen zum Text in ganzen Sätzen auf Deutsch.',
 
   tips: [
-    { ico: '🎯', t: 'Aufgabe zuerst', d: 'Lies die Situation und die Aufgabenstellung genau: Für wen arbeitest du, und in welcher Sprache sollst du antworten? In der Prüfung sind Fragen und Antworten auf Deutsch.' },
-    { ico: '🔭', t: 'Überblick verschaffen', d: 'Lies Überschrift und Fragen, bevor du den Text liest. Sie verraten dir schon viel über den Inhalt. Dann lies den Text einmal ganz – ohne an jedem Wort hängen zu bleiben.' },
-    { ico: '📍', t: 'Fundstellen markieren', d: 'Die Fragen folgen dem Text. Markiere zu jeder Frage die passende Stelle und notiere dir die Zeile. Findest du eine Antwort nicht, suche zwischen den Fundstellen der vorigen und der nächsten Frage.' },
-    { ico: '📕', t: 'Wörterbuch gezielt nutzen', d: 'Schlag nur Wörter nach, die du für eine Antwort wirklich brauchst. Prüfe, ob die Bedeutung in den Zusammenhang passt – viele Wörter haben mehrere Bedeutungen.' },
-    { ico: '🧩', t: 'Operator beachten', d: '„Nennen“ heißt aufzählen, „erläutern“ heißt ausführlich mit Zusammenhängen. Die Punktzahl hinter der Frage zeigt dir, wie viele Inhaltspunkte ungefähr erwartet werden.' },
-    { ico: '✍️', t: 'Eigene, vollständige Sätze', d: 'Antworte in ganzen Sätzen und so, dass man dich ohne den Text versteht. Nenne Zahlen, Namen und Gründe. Kontrolliere am Ende: Ist jede Frage vollständig beantwortet?' }
+    { ico: 'target', t: 'Situation und Aufgabe zuerst', d: 'Für wen wertest du den Text aus, und in welcher Sprache antwortest du? In der Prüfung: Fragen und Antworten auf Deutsch, in ganzen Sätzen.' },
+    { ico: 'layers', t: 'Erst Überblick, dann Details', d: 'Überschrift und Fragen lesen, dann den Text einmal zügig ganz. Unbekannte Wörter nur unterstreichen, nicht sofort nachschlagen.' },
+    { ico: 'pin', t: 'Fundstellen notieren', d: 'Schreib neben jede Frage die Zeile mit der Antwort. Findest du nichts, steht die Antwort zwischen den Fundstellen der Nachbarfragen.' },
+    { ico: 'book', t: 'Wörterbuch gezielt nutzen', d: 'Nur nachschlagen, was du für eine Antwort brauchst. Passt die Bedeutung nicht in den Satz, nimm die nächste im Eintrag.' },
+    { ico: 'list', t: 'Punkte zählen', d: 'Die Punktzahl hinter der Frage zeigt, wie viele Informationen erwartet werden: 4 P. sind etwa vier Inhaltspunkte. Der Operator sagt, wie ausführlich.' },
+    { ico: 'pen', t: 'Sinn statt Wort für Wort', d: 'Gib den Inhalt in eigenen Worten wieder, statt zu übersetzen. Zahlen, Namen und Fachbegriffe genau übernehmen, mit Dezimalkomma und deutschen Einheiten.' }
   ],
 
   judge: [

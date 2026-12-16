@@ -4,12 +4,12 @@ window.HOEREN = {
   credit: 'Audio und Transcript: British Council – LearnEnglish (learnenglish.britishcouncil.org)',
 
   tips: [
-    { ico: '👀', t: 'Vor dem Hören', d: 'Lies zuerst die Aufgabenstellung, dann jede Frage in Ruhe. Verstehe, was gefragt ist (Zahl? Grund? Person?). Die Fragen sind in der Reihenfolge des Hörtextes angeordnet – sie sind dein roter Faden.' },
-    { ico: '🔑', t: 'Schlüsselwörter', d: 'Markiere in den Fragen die Wörter, die du im Text erwartest. Oft hörst du genau diese Wörter (oder ihre Verwandten) kurz vor der Antwort.' },
-    { ico: '📝', t: 'Notizen statt Sätze', d: 'Beim ersten Hören nur Stichworte, Zahlen, Namen. Wer zu viel schreibt, verpasst den Anschluss. Notizen darfst du auf Englisch machen – das ist oft schneller.' },
-    { ico: '🧘', t: 'Ruhe bewahren', d: 'Beim ersten Mal verstehst du fast nie alles. Mit jedem Durchgang gewöhnst du dich an Tempo und Stimme. Eine Lücke ist kein Drama: Notiere, was du verstanden hast, und ergänze später.' },
-    { ico: '⏸️', t: 'Pausen nutzen', d: 'Zwischen den Durchgängen ergänzt du deine Notizen und prüfst, welche Fragen noch offen sind. Beim letzten Hören konzentrierst du dich nur noch auf die Lücken.' },
-    { ico: '🇩🇪', t: 'Antworten formulieren', d: 'Danach formulierst du aus den Notizen vollständige, verständliche Antworten. Nenne alle verlangten Einzelheiten: Zahlen, Gründe, Personen. Eine Antwort ist erst gut, wenn jemand ohne den Hörtext sie versteht.' }
+    { ico: 'eye', t: 'Fragen zuerst', d: 'Lies in der Einlesezeit jede Frage und markiere, was gesucht ist: eine Zahl, ein Grund, eine Person? Die Fragen stehen in der Reihenfolge des Hörtextes.' },
+    { ico: 'target', t: 'Signalwörter erwarten', d: 'Überlege vorher, welche Wörter fallen werden (z. B. payment, delivery). Kurz danach kommt meist die Antwort. Nach because, but und however ändert sich oft der Inhalt.' },
+    { ico: 'note', t: 'Stichworte, keine Sätze', d: 'Im ersten Durchgang nur Zahlen, Namen und Schlüsselwörter notieren. Kürzel und Pfeile sparen Zeit (Tabelle unten). Englische Notizen sind erlaubt.' },
+    { ico: 'pulse', t: 'Lücken aushalten', d: 'Im ersten Durchgang verstehst du nie alles. Notiere halbe Informationen mit „?“ und hör im nächsten Durchgang gezielt auf diese Stellen.' },
+    { ico: 'pause', t: 'Pausen nutzen', d: 'Zwischen den Durchgängen Notizen den Fragen zuordnen und offene Fragen markieren. Im letzten Durchgang nur noch auf diese Fragen achten.' },
+    { ico: 'pen', t: 'Vollständig antworten', d: 'Aus den Notizen ganze deutsche Sätze machen und jede verlangte Einzelheit nennen: Zahl mit Einheit, Grund, Person. Test: Versteht jemand ohne Hörtext deine Antwort?' }
   ],
 
   shorthand: [

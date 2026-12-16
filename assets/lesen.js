@@ -4,19 +4,19 @@
   var renderTasks = LL.tasks.renderTasks, solEl = LL.tasks.solEl;
   var app = document.getElementById('app');
   var STEPS = [
-    { id: 'intro', ico: '🏁', t: 'Start' },
-    { id: 'strategie', ico: '🧭', t: 'Strategie' },
-    { id: 'werkstatt', ico: '🛠️', t: 'Antwort-Werkstatt' },
+    { id: 'intro', ico: 'flag', t: 'Start' },
+    { id: 'strategie', ico: 'compass', t: 'Strategie' },
+    { id: 'werkstatt', ico: 'tools', t: 'Antwort-Werkstatt' },
     { sep: 'Texte' },
     { id: 't1', ico: '1', t: 'Apprenticeships' },
     { id: 't2', ico: '2', t: 'Online returns' },
     { id: 't3', ico: '3', t: 'Recruiting abroad' },
     { id: 't4', ico: '4', t: 'Greenwashing' },
     { sep: 'Mehr' },
-    { id: 'ki', ico: '🤖', t: 'KI-Training' },
-    { id: 'faq', ico: '❓', t: 'FAQ' },
-    { id: 'cert', ico: '🏅', t: 'Zertifikat' },
-    { id: 'lk', ico: '🔑', t: 'Lösungsschlüssel', lk: true }
+    { id: 'ki', ico: 'spark', t: 'KI-Training' },
+    { id: 'faq', ico: 'help', t: 'FAQ' },
+    { id: 'cert', ico: 'award', t: 'Zertifikat' },
+    { id: 'lk', ico: 'key', t: 'Lösungsschlüssel', lk: true }
   ];
   var cur = LL.get('l.cur', 'intro');
   var navEl, mainEl, activeTimer = null;
@@ -44,18 +44,10 @@
     if (id === 'lk') return false;
     var t = textById(id); return t ? textDone(t) : false;
   }
-  function isLocked(id) {
-    if (LL.lk) return false;
-    if (id === 't1') return !(isDone('strategie') && isDone('werkstatt'));
-    if (id === 't2') return !isDone('t1');
-    if (id === 't3') return !isDone('t2');
-    if (id === 't4') return !isDone('t3');
-    if (id === 'ki' || id === 'cert') return !isDone('t4');
-    return false;
-  }
+  function isLocked() { return false; }
   function stopTimer() { if (activeTimer) { clearInterval(activeTimer); activeTimer = null; } }
   function go(id) { stopTimer(); cur = id; LL.set('l.cur', id); renderNav(); renderMain(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  function pageHead(title, sub) { return h('div', { class: 'card accent' }, h('h1', {}, title), sub ? h('p', { class: 'muted' }, sub) : null); }
+  function pageHead(ic, title, sub) { return LL.hero(ic, title, sub); }
 
   /* ------------------------------------------------------------ Text mit Zeilennummern */
   function lineNodes(line, gloss, used) {
@@ -107,7 +99,7 @@
     var inp = h('input', { type: 'text', placeholder: 'Vor- und Nachname', value: LL.name(), style: 'min-width:260px', autocomplete: 'name' });
     inp.oninput = function () { LL.set('name', inp.value.trim()); };
     return h('div', {},
-      pageHead('📖 Leseverstehen', 'Rezeption: 20 % deiner Abschlussprüfung. Hier trainierst du, englische Sachtexte gezielt auszuwerten und die Inhalte auf Deutsch wiederzugeben.'),
+      pageHead('book', 'Leseverstehen', 'Rezeption: 20 % deiner Abschlussprüfung. Hier trainierst du, englische Sachtexte gezielt auszuwerten und die Inhalte auf Deutsch wiederzugeben.'),
       h('div', { class: 'card' }, h('h3', {}, 'Dein Name'), h('p', { class: 'muted' }, 'Er erscheint auf deinem Finisher-Certificate.'), inp),
       h('div', { class: 'card' }, h('h2', {}, 'Was erwartet dich in der Prüfung?'),
         h('ul', {},
@@ -115,28 +107,25 @@
           h('li', {}, 'Etwa sechs Fragen auf Deutsch, die du in ganzen Sätzen auf Deutsch beantwortest. Hinter jeder Frage steht die Punktzahl.'),
           h('li', {}, 'Die Fragen folgen dem Text und enthalten Operatoren wie nennen, beschreiben, erläutern, erklären.'),
           h('li', {}, 'Bearbeitungszeit: ca. 36 Minuten. Erlaubt ist ein Wörterbuch.'))),
-      h('div', { class: 'card' }, h('h2', {}, 'So läuft dein Training'),
-        h('div', { class: 'grid g3' },
-          h('div', { class: 'callout' }, h('strong', {}, '1 · Vorbereiten'), h('p', { class: 'small' }, 'Lesestrategie und Antwort-Werkstatt: Was macht eine Antwort vollständig?')),
-          h('div', { class: 'callout' }, h('strong', {}, '2 · Üben'), h('p', { class: 'small' }, 'Vier Texte mit englischen Aufgaben und Fragen im Prüfungsformat. Der letzte als echte Simulation.')),
-          h('div', { class: 'callout' }, h('strong', {}, '3 · Weitermachen'), h('p', { class: 'small' }, 'Mit einem KI-Prompt beliebig viele neue Prüfungstexte erzeugen.'))),
-        h('p', { class: 'muted small' }, 'Jede Aufgabe schaltet die nächste frei. Für richtige Antworten gibt es XP, für jeden Text eine Medaille.')),
+      h('div', { class: 'card' }, h('h2', {}, 'Ablauf'),
+        LL.steps([['Vorbereiten', 'Strategie und Antwort-Werkstatt'], ['Üben', '4 Texte, der letzte als 36-Minuten-Simulation'], ['Weitermachen', 'KI-Prompt für neue Prüfungstexte']]),
+        h('p', { class: 'muted small' }, 'Du kannst frei zwischen allen Bereichen wechseln; Erledigtes bleibt in diesem Browser gespeichert. Musterlösungen siehst du erst nach deinem eigenen Versuch.')),
       h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: function () { LL.set('l.intro', true); go('strategie'); } }, 'Los geht’s →')));
   }
 
   function viewStrategie() {
-    var box = h('div', {}, pageHead('🧭 Strategie', 'Sechs Gewohnheiten, mit denen du Texte sicher auswertest.'));
-    box.append(h('div', { class: 'grid g2' }, D.tips.map(function (t) { return h('div', { class: 'card' }, h('h3', {}, t.ico + ' ' + t.t), h('p', {}, t.d)); })));
+    var box = h('div', {}, pageHead('compass', 'Strategie', 'Sechs Gewohnheiten, mit denen du Texte sicher auswertest.'));
+    box.append(h('div', { class: 'grid g2' }, D.tips.map(function (t) { return h('div', { class: 'card tipcard' }, h('div', { class: 'tip-ico' }, LL.icon(t.ico, 20)), h('div', {}, h('h3', {}, t.t), h('p', {}, t.d))); })));
     var done = 0, total = D.judge.length, info = h('div', { class: 'small muted' }, '0 von ' + total), fin = h('div', { class: 'row' });
     var card = h('div', { class: 'card accent' }, h('h2', {}, 'Check: Hilfreich oder Fehler?'), h('p', { class: 'muted' }, 'Beurteile jede Aussage. Wenn du daneben liegst, probierst du es nochmal.'), info);
     D.judge.forEach(function (j, k) {
       var fb = h('div', { class: 'fb' }), ok = false;
-      var yes = h('button', { class: 'btn ghost small', type: 'button' }, '👍 Hilfreich');
-      var no = h('button', { class: 'btn ghost small', type: 'button' }, '👎 Fehler');
+      var yes = h('button', { class: 'btn ghost small', type: 'button' }, 'Hilfreich');
+      var no = h('button', { class: 'btn ghost small', type: 'button' }, 'Fehler');
       function ans(v) {
         if (ok) return;
         if (v === j.good) {
-          ok = true; yes.disabled = no.disabled = true; fb.className = 'fb ok'; fb.textContent = '✔ ' + j.why; done++; LL.addXp(5);
+          ok = true; yes.disabled = no.disabled = true; fb.className = 'fb ok'; fb.textContent = '✓ ' + j.why; done++; LL.addXp(5);
           info.textContent = done + ' von ' + total;
           if (done === total) { LL.set('l.strategie', true); renderNav(); fin.append(h('button', { class: 'btn', type: 'button', onclick: function () { go('werkstatt'); } }, 'Weiter zur Antwort-Werkstatt →')); }
         } else { fb.className = 'fb bad'; fb.textContent = 'Überlege noch einmal. Was würde dir in der Prüfung helfen?'; }
@@ -145,13 +134,13 @@
       card.append(h('div', { class: 'task' }, h('div', { class: 'q' }, h('span', { class: 'qnum' }, String(k + 1)), j.s), h('div', { class: 'row' }, yes, no), fb));
     });
     card.append(fin);
-    if (LL.get('l.strategie')) card.append(h('p', { class: 'pill ok' }, '✔ bereits abgeschlossen'));
+    if (LL.get('l.strategie')) card.append(h('p', { class: 'pill ok' }, '✓ bereits abgeschlossen'));
     box.append(card);
     return box;
   }
 
   function viewWerkstatt() {
-    var box = h('div', {}, pageHead('🛠️ Antwort-Werkstatt', 'Was die Frage verlangt – und wie eine Antwort aussieht, die alle Punkte bringt.'));
+    var box = h('div', {}, pageHead('tools', 'Antwort-Werkstatt', 'Was die Frage verlangt – und wie eine Antwort aussieht, die alle Punkte bringt.'));
     var parts = 1 + D.workshop.length, doneParts = 0, fin = h('div', { class: 'row' });
     function partDone() {
       doneParts++;
@@ -168,7 +157,7 @@
     chkA.onclick = function () {
       var all = true;
       sels.forEach(function (s, k) { var ok = s.value === D.operators[k][1]; s.classList.toggle('ok', ok); s.classList.toggle('bad', !ok && s.value !== ''); if (ok) s.disabled = true; else all = false; });
-      if (all) { chkA.remove(); fbA.className = 'fb ok'; fbA.textContent = '✔ Genau. Merke: Je „höher“ der Operator, desto ausführlicher die Antwort.'; LL.addXp(triesA ? 8 : 15); partDone(); }
+      if (all) { chkA.remove(); fbA.className = 'fb ok'; fbA.textContent = '✓ Genau. Merke: Je „höher“ der Operator, desto ausführlicher die Antwort.'; LL.addXp(triesA ? 8 : 15); partDone(); }
       else { triesA++; fbA.className = 'fb bad'; fbA.textContent = 'Noch nicht ganz. Grüne Felder stimmen.'; }
     };
     box.append(h('div', { class: 'card accent' }, h('h2', {}, 'A · Operatoren verstehen'), h('p', { class: 'muted' }, 'Ordne jedem Operator zu, was er von dir verlangt.'),
@@ -181,48 +170,47 @@
         var b = h('button', { class: 'opt', type: 'button' }, a[0]);
         b.onclick = function () {
           if (ok || b.disabled) return;
-          if (j === w.correct) { ok = true; b.classList.add('ok'); opts.forEach(function (x) { x.disabled = true; }); fb.className = 'fb ok'; fb.textContent = '✔ ' + a[1]; LL.addXp(tries ? 5 : 10); partDone(); }
-          else { tries++; b.classList.add('bad'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = '✘ ' + a[1]; }
+          if (j === w.correct) { ok = true; b.classList.add('ok'); opts.forEach(function (x) { x.disabled = true; }); fb.className = 'fb ok'; fb.textContent = '✓ ' + a[1]; LL.addXp(tries ? 5 : 10); partDone(); }
+          else { tries++; b.classList.add('bad'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = '✗ ' + a[1]; }
         };
         return b;
       });
       box.append(h('div', { class: 'task' }, h('div', { class: 'script' }, w.text), h('div', { class: 'q', style: 'margin-top:10px' }, h('span', { class: 'qnum' }, String(k + 1)), w.q), opts, fb));
     });
-    box.append(h('div', { class: 'card' }, h('h3', {}, '✅ Checkliste für jede Antwort'),
+    box.append(h('div', { class: 'card' }, h('h3', {}, 'Checkliste für jede Antwort'),
       h('ul', {}, h('li', {}, 'Deutsch, ganze Sätze, eigene Worte'), h('li', {}, 'Operator erfüllt (aufzählen, beschreiben, erläutern, erklären)'),
         h('li', {}, 'So viele Inhaltspunkte wie Punkte hinter der Frage'), h('li', {}, 'Zahlen, Namen, Gründe genau übernommen'), h('li', {}, 'Verständlich ohne den Text'))));
     box.append(fin);
-    if (LL.get('l.werkstatt')) box.append(h('p', { class: 'pill ok' }, '✔ bereits abgeschlossen'));
+    if (LL.get('l.werkstatt')) box.append(h('p', { class: 'pill ok' }, '✓ bereits abgeschlossen'));
     return box;
   }
 
   /* ---- Text-Ansicht ---- */
   var PART_LABEL = {
-    pre: function (t) { return t.flow[0] === 'pre' ? '🔤 Vorentlastung' : '🔤 Wortschatz-Check'; },
-    en: function (t) { return t.flow[0] === 'en' || t.flow.indexOf('en') < t.flow.indexOf('de') ? '🇬🇧 English tasks' : '🇬🇧 Vertiefung · English tasks'; },
-    de: function (t) { return t.simulation ? '⏱ Prüfungssimulation' : '🇩🇪 Prüfungsformat (Deutsch)'; },
-    rv: function () { return '🔍 Rückblick'; }
+    pre: function (t) { return t.flow[0] === 'pre' ? 'Vorentlastung' : 'Wortschatz-Check'; },
+    en: function (t) { return t.flow[0] === 'en' || t.flow.indexOf('en') < t.flow.indexOf('de') ? 'English tasks' : 'Vertiefung · English tasks'; },
+    de: function (t) { return t.simulation ? 'Prüfungssimulation' : 'Prüfungsformat (Deutsch)'; },
+    rv: function () { return 'Rückblick'; }
   };
   var textPart = {};
 
   function viewText(t) {
     var box = h('div');
     box.append(h('div', { class: 'card accent' },
-      h('div', { class: 'row' }, h('span', { class: 'pill' }, 'Text ' + t.num), h('span', { class: 'pill' }, t.level), h('span', { class: 'pill' }, t.words + ' Wörter'), textDone(t) ? h('span', { class: 'pill ok' }, '✔ geschafft') : null),
+      h('div', { class: 'row' }, h('span', { class: 'pill' }, 'Text ' + t.num), h('span', { class: 'pill' }, t.level), h('span', { class: 'pill' }, t.words + ' Wörter'), textDone(t) ? h('span', { class: 'pill ok' }, '✓ geschafft') : null),
       h('h1', { style: 'margin-top:8px' }, t.title), h('p', { class: 'muted' }, t.topic),
       t.simulationNote ? h('div', { class: 'callout' }, t.simulationNote) : null));
     var tabs = h('div', { class: 'tabs' }), panel = h('div');
     box.append(tabs, panel);
     function unlocked(p) {
       if (LL.lk) return true;
-      if (p === 'rv') return textDone(t);
-      var i = t.flow.indexOf(p); return i === 0 || !!LL.get('l.' + t.id + '.' + t.flow[i - 1]);
+      return true;
     }
     function drawTabs() {
       tabs.innerHTML = '';
       t.flow.forEach(function (p) {
         tabs.append(h('button', { type: 'button', class: (textPart[t.id] === p ? 'cur ' : '') + (LL.get('l.' + t.id + '.' + p) ? 'done' : ''), disabled: !unlocked(p),
-          onclick: function () { show(p); } }, (LL.get('l.' + t.id + '.' + p) ? '✔ ' : '') + PART_LABEL[p](t)));
+          onclick: function () { show(p); } }, (LL.get('l.' + t.id + '.' + p) ? '✓ ' : '') + PART_LABEL[p](t)));
       });
     }
     function next() { for (var i = 0; i < t.flow.length; i++) if (!LL.get('l.' + t.id + '.' + t.flow[i]) && unlocked(t.flow[i])) return t.flow[i]; return null; }
@@ -230,7 +218,7 @@
       stopTimer();
       textPart[t.id] = p; drawTabs(); panel.innerHTML = '';
       var practice = !!LL.get('l.' + t.id + '.' + p);
-      if (practice && p !== 'rv') panel.append(h('div', { class: 'fb info' }, '✔ Diesen Teil hast du schon geschafft. Du übst jetzt noch einmal ohne XP.'));
+      if (practice && p !== 'rv') panel.append(h('div', { class: 'fb info' }, '✓ Diesen Teil hast du schon geschafft. Du übst jetzt noch einmal ohne XP.'));
       var onFinish = function (extra) {
         stopTimer();
         if (!practice) {
@@ -241,12 +229,12 @@
         renderNav(); drawTabs();
         var card = h('div', { class: 'card accent' });
         if (extra && extra.hasScore && p === 'de') card.append(h('h3', {}, 'Ergebnis: ' + extra.score + ' von ' + extra.max + ' Punkten'), h('p', {}, levelText(extra.score / extra.max)));
-        else card.append(h('h3', {}, '✔ Teil geschafft'));
+        else card.append(h('h3', {}, '✓ Teil geschafft'));
         var n = next();
         if (n) card.append(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: function () { show(n); } }, 'Weiter: ' + PART_LABEL[n](t) + ' →')));
         if (textDone(t) && !n) {
           var nx = D.texts[t.num];
-          card.append(h('p', {}, medal(t) + ' Text ' + t.num + ' ist abgeschlossen.'));
+          card.append(h('p', {}, medal(t), ' Text ' + t.num + ' ist abgeschlossen.'));
           card.append(h('div', { class: 'row' }, nx ? h('button', { class: 'btn', type: 'button', onclick: function () { go(nx.id); } }, 'Zu Text ' + nx.num + ' →') : h('button', { class: 'btn', type: 'button', onclick: function () { go('cert'); } }, 'Zum Zertifikat →')));
         }
         panel.append(card); card.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -260,13 +248,13 @@
     return box;
   }
   function levelText(r) {
-    if (r >= 0.85) return '🌟 Prüfungsreif. So darf es in der Prüfung aussehen.';
-    if (r >= 0.65) return '👍 Fast da. Schau dir die fehlenden Inhaltspunkte an: Waren es Zahlen, Gründe oder ein zu knapper Operator?';
-    return '🔁 Lies die Musterlösungen noch einmal und vergleiche, welche Informationen bei dir gefehlt haben. Wiederhole den Text in ein paar Tagen.';
+    if (r >= 0.85) return 'Prüfungsreif. So darf es in der Prüfung aussehen.';
+    if (r >= 0.65) return 'Fast da. Schau dir die fehlenden Inhaltspunkte an: Waren es Zahlen, Gründe oder ein zu knapper Operator?';
+    return 'Lies die Musterlösungen noch einmal und vergleiche, welche Informationen bei dir gefehlt haben. Wiederhole den Text in ein paar Tagen.';
   }
-  function medal(t) {
+  function medal(t, size) {
     var s = LL.get('l.' + t.id + '.deScore'), m = LL.get('l.' + t.id + '.deMax');
-    if (!m) return '🏅'; var r = s / m; return r >= 0.85 ? '🥇' : (r >= 0.65 ? '🥈' : '🥉');
+    return LL.medal(m ? s / m : null, size);
   }
 
   function vocabCard(t, post, practice, fin) {
@@ -280,7 +268,7 @@
     chk.onclick = function () {
       var all = true;
       sels.forEach(function (s, k) { var ok = s.value === t.vocab[k][1]; s.classList.toggle('ok', ok); s.classList.toggle('bad', !ok && s.value !== ''); if (ok) s.disabled = true; else all = false; });
-      if (all) { chk.remove(); fb.className = 'fb ok'; fb.textContent = '✔ Alle richtig!'; if (!practice) LL.addXp(tries ? 8 : 15); fin(); }
+      if (all) { chk.remove(); fb.className = 'fb ok'; fb.textContent = '✓ Alle richtig!'; if (!practice) LL.addXp(tries ? 8 : 15); fin(); }
       else { tries++; fb.className = 'fb bad'; fb.textContent = 'Grüne Felder stimmen. Die roten noch einmal überdenken.'; }
     };
     return h('div', { class: 'card' }, h('h2', {}, post ? 'Wortschatz-Check' : 'Wichtige Wörter'),
@@ -328,7 +316,7 @@
       var startCard = h('div', { class: 'card accent' }, h('h2', {}, 'Bereit für die Simulation?'),
         h('ul', {}, h('li', {}, 'Du hast 36 Minuten. Die Uhr läuft, sobald du startest.'), h('li', {}, 'Kein Klick-Wörterbuch. In der Prüfung hast du ein richtiges Wörterbuch – nimm gern deins dazu.'),
           h('li', {}, 'Lies zuerst die Fragen, dann den Text. Markiere Fundstellen.'), h('li', {}, 'Antworte auf Deutsch in ganzen Sätzen. Erst danach vergleichst du mit den Musterlösungen.')));
-      var start = h('button', { class: 'btn', type: 'button' }, '⏱ Simulation starten');
+      var start = h('button', { class: 'btn', type: 'button' }, LL.icon('clock'), ' Simulation starten');
       start.onclick = function () {
         startCard.replaceWith(h('div', { class: 'card' }, h('div', { class: 'row' }, h('strong', {}, 'Restzeit:'), tm, h('span', { class: 'small muted' }, 'Wenn die Zeit um ist, darfst du hier trotzdem zu Ende schreiben.'))));
         box.append(body());
@@ -336,7 +324,7 @@
         stopTimer();
         activeTimer = setInterval(function () {
           var s = Math.round((end - Date.now()) / 1000);
-          if (s <= 0) { tm.textContent = '0:00 – Zeit abgelaufen'; tm.classList.add('over'); stopTimer(); LL.toast('⏰ Die 36 Minuten sind um'); return; }
+          if (s <= 0) { tm.textContent = '0:00 – Zeit abgelaufen'; tm.classList.add('over'); stopTimer(); LL.toast('Die 36 Minuten sind um'); return; }
           tm.textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
         }, 1000);
       };
@@ -357,11 +345,11 @@
     ];
     var res = h('div', { class: 'fb info', style: 'display:none' });
     var r = h('div', { class: 'card' }, h('h2', {}, 'Rückblick'), h('p', { class: 'muted' }, 'Was ist dir bei diesem Text schwergefallen?'));
-    checks.forEach(function (x) { r.append(h('button', { class: 'opt', type: 'button', onclick: function () { res.style.display = 'block'; res.textContent = '💡 ' + x[1]; } }, x[0])); });
+    checks.forEach(function (x) { r.append(h('button', { class: 'opt', type: 'button', onclick: function () { res.style.display = 'block'; res.textContent = x[1]; } }, x[0])); });
     r.append(res);
     var s = LL.get('l.' + t.id + '.deScore'), m = LL.get('l.' + t.id + '.deMax');
-    if (m) r.append(h('p', {}, 'Dein Ergebnis im Prüfungsformat: ' + medal(t) + ' ' + s + ' von ' + m + ' Punkten.'));
-    var ok = h('button', { class: 'btn', type: 'button' }, 'Rückblick abschließen ✔');
+    if (m) r.append(h('p', {}, 'Dein Ergebnis im Prüfungsformat: ', medal(t), ' ' + s + ' von ' + m + ' Punkten.'));
+    var ok = h('button', { class: 'btn', type: 'button' }, 'Rückblick abschließen ✓');
     ok.onclick = function () { ok.remove(); fin({}); };
     if (!practice) r.append(h('div', { class: 'row', style: 'margin-top:10px' }, ok));
     box.append(r);
@@ -370,7 +358,7 @@
 
   /* ---- KI-Training ---- */
   function viewKi() {
-    var box = h('div', {}, pageHead('🤖 KI-Training', 'Mit deiner eigenen KI beliebig viele neue Lesetexte im Prüfungsformat erzeugen. Wähle aus, kopiere den Prompt und füge ihn bei deiner KI ein.'));
+    var box = h('div', {}, pageHead('spark', 'KI-Training', 'Mit deiner eigenen KI beliebig viele neue Lesetexte im Prüfungsformat erzeugen. Wähle aus, kopiere den Prompt und füge ihn bei deiner KI ein.'));
     var topic = h('select', {}, D.aiThemes.map(function (t) { return h('option', { value: t }, t); }));
     var kind = h('select', {}, ['newspaper article', 'magazine article', 'company blog post', 'interview', 'report'].map(function (t) { return h('option', { value: t }, t); }));
     var lvl = h('select', {}, h('option', { value: 'B1' }, 'B1'), h('option', { value: 'B2', selected: true }, 'B2'));
@@ -396,7 +384,7 @@
 'WICHTIG: Bleib realistisch am Prüfungsformat, verrate keine Lösungen vor meinen Antworten und schreibe keine Antworten für mich.';
     }
     [topic, kind, lvl, fmt, focus].forEach(function (s) { s.onchange = build; }); build();
-    var copy = h('button', { class: 'btn', type: 'button' }, '📋 Prompt kopieren');
+    var copy = h('button', { class: 'btn', type: 'button' }, LL.icon('copy'), ' Prompt kopieren');
     copy.onclick = function () {
       var ok = function () { LL.toast('Kopiert'); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(ok, function () { out.select(); document.execCommand('copy'); ok(); });
@@ -416,12 +404,15 @@
 
   function viewFaq() {
     LL.set('l.faq', true);
-    var box = h('div', {}, pageHead('❓ FAQ', 'Häufige Fragen rund ums Leseverstehen.'));
+    var box = h('div', {}, pageHead('help', 'FAQ', 'Häufige Fragen rund ums Leseverstehen.'));
     D.faq.forEach(function (f) { box.append(h('details', { class: 'faq' }, h('summary', {}, f[0]), h('p', {}, f[1]))); });
     return box;
   }
 
+  var certPending = LL.certPending;
   function viewCert() {
+    var open = D.texts.filter(function (t) { return !textDone(t); });
+    if (open.length && !LL.lk) return certPending(open.map(function (t) { return 'Text ' + t.num + ' · ' + t.title + (LL.get('l.' + t.id + '.en') ? ' (Prüfungsformat fehlt)' : LL.get('l.' + t.id + '.de') ? ' (English tasks fehlen)' : ''); }), 'vier Texte jeweils mit den englischen Aufgaben und im Prüfungsformat');
     LL.set('l.certSeen', true);
     var nameIn = h('input', { type: 'text', placeholder: 'Dein Name', value: LL.name(), style: 'min-width:240px' });
     var nm = h('div', { class: 'nm' }, LL.name() || '…');
@@ -429,7 +420,7 @@
     var date = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
     var badges = h('div', { class: 'badges' }, D.texts.map(function (t) {
       var s = LL.get('l.' + t.id + '.deScore'), m = LL.get('l.' + t.id + '.deMax');
-      return h('div', { class: 'badge' }, h('div', { style: 'font-size:1.6rem' }, medal(t)), h('strong', {}, 'Text ' + t.num), h('div', { class: 'small muted' }, t.title), m ? h('div', { class: 'small' }, s + ' / ' + m + ' Punkte') : null);
+      return h('div', { class: 'badge' }, h('div', { style: 'margin-bottom:6px' }, medal(t, 44)), h('strong', {}, 'Text ' + t.num), h('div', { class: 'small muted' }, t.title), m ? h('div', { class: 'small' }, s + ' / ' + m + ' Punkte') : null);
     }));
     var logo = h('img', { src: 'bks-logo.png', alt: 'BKS', style: 'height:84px' });
     logo.onerror = function () { logo.replaceWith(h('strong', { style: 'color:var(--bks);font-size:1.4rem' }, 'BKS')); };
@@ -439,23 +430,23 @@
         h('div', { class: 'row', style: 'justify-content:center;gap:8px' }, logo, h('span', { class: 'slg' }, 'SLG')),
         h('h1', {}, 'Finisher-Certificate'), h('p', {}, 'Leseverstehen · Abschlussprüfung Englisch'), nm,
         h('p', {}, 'hat alle vier Leseverstehen-Trainings erfolgreich abgeschlossen.'), badges,
-        h('p', { class: 'muted' }, '⭐ ' + LL.xp() + ' XP · ' + date)),
-      h('div', { class: 'row noprint', style: 'margin-top:14px' }, h('button', { class: 'btn', type: 'button', onclick: function () { window.print(); } }, '🖨️ Drucken / als PDF speichern'),
+        h('p', { class: 'muted' }, LL.xp() + ' XP · ' + date)),
+      h('div', { class: 'row noprint', style: 'margin-top:14px' }, h('button', { class: 'btn', type: 'button', onclick: function () { window.print(); } }, LL.icon('print'), ' Drucken / als PDF speichern'),
         h('button', { class: 'btn ghost', type: 'button', onclick: function () { go('ki'); } }, 'Weiter mit KI-Training')));
   }
 
   /* ---- Lehrkraft-Schlüssel ---- */
   function viewLk() {
-    var box = h('div', { class: 'key' }, pageHead('🔑 Lösungsschlüssel (Lehrkraft)', 'Alle Lösungen, Belegzeilen, Musterantworten und Punkte. Texte, Personen und Firmen sind selbst verfasst bzw. erfunden.'));
+    var box = h('div', { class: 'key' }, pageHead('key', 'Lösungsschlüssel (Lehrkraft)', 'Alle Lösungen, Belegzeilen, Musterantworten und Punkte. Texte, Personen und Firmen sind selbst verfasst bzw. erfunden.'));
     box.append(h('div', { class: 'card noprint' }, h('h3', {}, 'Werkzeuge'),
       h('div', { class: 'row' },
-        h('button', { class: 'btn', type: 'button', onclick: function () { window.print(); } }, '🖨️ Schlüssel drucken / als PDF'),
+        h('button', { class: 'btn', type: 'button', onclick: function () { window.print(); } }, LL.icon('print'), ' Schlüssel drucken / als PDF'),
         h('button', { class: 'btn ghost', type: 'button', onclick: function () {
           if (window.confirm('Den gespeicherten Schülerfortschritt in diesem Browser löschen? (Praktisch an Schul-PCs)')) { LL.resetStudent(); LL.toast('Schülerfortschritt gelöscht'); }
         } }, 'Schülerfortschritt in diesem Browser zurücksetzen')),
       h('p', { class: 'small muted' }, 'Hinweis: Die Lehrkraft-Ansicht ist nur ein Gelegenheitsschutz. Auf einer öffentlichen Seite sind Lösungen im Quelltext grundsätzlich auffindbar.')));
     box.append(h('div', { class: 'card' }, h('h2', {}, 'Strategie-Check'),
-      h('table', { class: 't' }, D.judge.map(function (j) { return h('tr', {}, h('td', {}, j.s), h('td', {}, (j.good ? '👍 hilfreich' : '👎 Fehler') + ' – ' + j.why)); }))));
+      h('table', { class: 't' }, D.judge.map(function (j) { return h('tr', {}, h('td', {}, j.s), h('td', {}, (j.good ? 'hilfreich' : 'Fehler') + ' – ' + j.why)); }))));
     box.append(h('div', { class: 'card' }, h('h2', {}, 'Antwort-Werkstatt'),
       h('table', { class: 't' }, D.operators.map(function (o) { return h('tr', {}, h('td', {}, o[0]), h('td', {}, o[1])); })),
       D.workshop.map(function (w, k) { return h('div', { style: 'margin-top:10px' }, h('strong', {}, (k + 1) + '. ' + w.q), h('div', { class: 'answer' }, w.answers[w.correct][0])); })));
@@ -488,7 +479,7 @@
       if (s.lk && !LL.lk) return;
       var lock = isLocked(s.id), done = isDone(s.id);
       navEl.append(h('button', { type: 'button', title: s.t, class: (cur === s.id ? 'cur ' : '') + (done ? 'done' : ''), disabled: lock, onclick: function () { go(s.id); } },
-        h('span', { class: 'ico' }, done ? '✓' : (lock ? '🔒' : s.ico)), h('span', {}, s.t)));
+        h('span', { class: 'ico' }, done ? LL.icon('check', 14) : (/^\d$/.test(s.ico) ? s.ico : LL.icon(s.ico, 15))), h('span', {}, s.t)));
     });
   }
   function renderMain() {
